@@ -1,25 +1,39 @@
+import secrets
 import string
-import random
 
 from sqlalchemy import update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+
 from app.models.link import Link
 
-def generate_short_code(length=6):
-    characters = string.ascii_letters + string.digits
-    return "".join(random.choice(characters) for _ in range(length))
+CODE_CHARACTERS = string.ascii_letters + string.digits
+CODE_LENGTH = 6
+MAX_ATTEMPTS = 5
 
-def create_short_link(db: Session, original_url: str):
-    # Gera código e verifica se já existe
-    short_code = generate_short_code()
-    while db.query(Link).filter(Link.short_code == short_code).first():
-        short_code = generate_short_code()
-    
-    new_link = Link(original_url=original_url, short_code=short_code)
-    db.add(new_link)
-    db.commit()
-    db.refresh(new_link)
-    return new_link
+
+class NoShortCodeAvailable(Exception):
+    """Todas as tentativas geraram códigos que já existem."""
+
+
+def generate_short_code() -> str:
+    return "".join(secrets.choice(CODE_CHARACTERS) for _ in range(CODE_LENGTH))
+
+
+def create_short_link(db: Session, original_url: str) -> Link:
+    # Quem garante o código único é o banco: consultar antes de inserir deixaria
+    # duas requisições simultâneas escolherem o mesmo.
+    for _ in range(MAX_ATTEMPTS):
+        link = Link(original_url=original_url, short_code=generate_short_code())
+        db.add(link)
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+        else:
+            return link
+    raise NoShortCodeAvailable
+
 
 def visit_link(db: Session, short_code: str) -> str | None:
     """Conta um clique e devolve a URL original, ou None se o código não existe."""

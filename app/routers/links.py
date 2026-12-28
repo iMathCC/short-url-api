@@ -20,7 +20,12 @@ class LinkCreate(BaseModel):
 
 @router.post("/shorten")
 def create_link(payload: LinkCreate, db: Session = Depends(get_db)):
-    link = link_service.create_short_link(db, str(payload.url))
+    try:
+        link = link_service.create_short_link(db, str(payload.url))
+    except link_service.NoShortCodeAvailable:
+        raise HTTPException(
+            status_code=503, detail="Não foi possível gerar um código. Tente novamente."
+        ) from None
     return {
         "short_url": f"http://localhost:8000/{link.short_code}",
         "original_url": link.original_url,
