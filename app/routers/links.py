@@ -29,8 +29,8 @@ def create_link(payload: LinkCreate, db: Session = Depends(get_db)):
 
 @router.get("/{short_code}")
 def redirect_link(short_code: str, db: Session = Depends(get_db)):
-    link = link_service.get_link_by_code(db, short_code)
-    if not link:
+    original_url = link_service.visit_link(db, short_code)
+    if original_url is None:
         raise HTTPException(status_code=404, detail="Link não encontrado")
     # 307 preserva o método, ideal para redirecionamento simples
-    return RedirectResponse(url=link.original_url, status_code=307)
+    return RedirectResponse(url=original_url, status_code=307)

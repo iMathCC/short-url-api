@@ -1,5 +1,7 @@
 import string
 import random
+
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 from app.models.link import Link
 
@@ -19,9 +21,14 @@ def create_short_link(db: Session, original_url: str):
     db.refresh(new_link)
     return new_link
 
-def get_link_by_code(db: Session, short_code: str):
-    link = db.query(Link).filter(Link.short_code == short_code).first()
-    if link:
-        link.clicks += 1
-        db.commit()
-    return link
+def visit_link(db: Session, short_code: str) -> str | None:
+    """Conta um clique e devolve a URL original, ou None se o código não existe."""
+    # O banco soma no próprio UPDATE; somar em Python perde cliques simultâneos.
+    original_url = db.scalar(
+        update(Link)
+        .where(Link.short_code == short_code)
+        .values(clicks=Link.clicks + 1)
+        .returning(Link.original_url)
+    )
+    db.commit()
+    return original_url
