@@ -10,8 +10,8 @@ TEST_DB = Path(_tmp.name) / "test.db"
 os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB}"
 os.environ.pop("BASE_URL", None)
 
-from app.database import Base, engine  # noqa: E402
-from app.models import link  # noqa: E402, F401 (registra a tabela)
+from app.database import Base, engine
+from app.models import link  # noqa: F401 (registra a tabela)
 
 
 @pytest.fixture(autouse=True)

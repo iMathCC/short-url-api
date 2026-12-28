@@ -1,7 +1,7 @@
 import secrets
 import string
 
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -33,6 +33,10 @@ def create_short_link(db: Session, original_url: str) -> Link:
         else:
             return link
     raise NoShortCodeAvailable
+
+
+def get_link(db: Session, short_code: str) -> Link | None:
+    return db.scalar(select(Link).where(Link.short_code == short_code))
 
 
 def visit_link(db: Session, short_code: str) -> str | None:
