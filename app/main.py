@@ -1,5 +1,6 @@
 from fastapi import FastAPI
-from app.database import engine, Base
+
+from app.database import Base, engine
 from app.routers import links
 
 # Cria as tabelas no banco

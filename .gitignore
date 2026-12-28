@@ -3,4 +3,5 @@ __pycache__/
 *.pyc
 .pytest_cache/
 shortener.db
+.ruff_cache/
 .env

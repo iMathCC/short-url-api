@@ -2,7 +2,11 @@ services:
   api:
     build: .
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
+    environment:
+      BASE_URL: ${BASE_URL:-http://localhost:8000}
     volumes:
-      # Mapeia o banco SQLite para não perder os dados quando o container parar
-      - ./shortener.db:/app/shortener.db
+      - data:/app/data
+
+volumes:
+  data:

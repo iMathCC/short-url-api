@@ -1,6 +1,9 @@
-from sqlalchemy import Column, Integer, String, DateTime
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
+from sqlalchemy import Column, DateTime, Integer, String
+
 from app.database import Base
+
 
 class Link(Base):
     __tablename__ = "links"
@@ -8,4 +11,4 @@ class Link(Base):
     original_url = Column(String, index=True)
     short_code = Column(String, unique=True, index=True)
     clicks = Column(Integer, default=0)
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))

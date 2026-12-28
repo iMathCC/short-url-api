@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build -d
+      - name: Cria um link, segue o redirecionamento e confere o clique
+        run: |
+          api=http://localhost:8000
+          curl -fsS -o /dev/null --retry 20 --retry-delay 1 --retry-all-errors $api/docs
+
+          code=$(curl -fsS $api/shorten -H 'Content-Type: application/json' \
+            -d "{\"url\": \"$api/docs\"}" | jq -er .short_code)
+          test "$(curl -fsS $api/links/$code | jq .clicks)" = 0
+
+          final=$(curl -fsSL -o /dev/null -w '%{http_code} %{url_effective}' $api/$code)
+          test "$final" = "200 $api/docs"
+          test "$(curl -fsS $api/links/$code | jq .clicks)" = 1
+      - if: failure()
+        run: docker compose logs
