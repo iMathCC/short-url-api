@@ -1,17 +1,15 @@
-# Estágio 1: Build (instala dependências)
-FROM python:3.11-slim AS builder
+FROM python:3.12-slim
 WORKDIR /app
+
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Estágio 2: Runtime (imagem final, mais leve)
-FROM python:3.11-slim
-WORKDIR /app
-# Copia as dependências instaladas do estágio anterior
-COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
-COPY --from=builder /usr/local/bin /usr/local/bin
-# Copia o código
 COPY ./app ./app
+
+# O volume nomeado herda o dono desta pasta quando é criado
+RUN useradd --system --no-create-home app && mkdir data && chown app data
+USER app
+
+ENV DATABASE_URL=sqlite:////app/data/shortener.db
 EXPOSE 8000
-# Roda o Uvicorn
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
