@@ -61,7 +61,7 @@ cd short-url-api
 docker compose up --build
 ```
 
-A API fica em http://localhost:8000 e a documentação (Swagger) em http://localhost:8000/docs. Os links ficam em um volume do Docker e continuam lá depois de reiniciar ou recriar o contêiner.
+A API fica em http://localhost:8000 e a documentação (Swagger) em http://localhost:8000/docs. Por padrão, só a própria máquina acessa a API. Os links ficam em um volume do Docker e continuam lá depois de reiniciar ou recriar o contêiner.
 
 Sem Docker, com Python 3.12:
 
